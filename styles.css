@@ -1,8 +1,55 @@
-/*
+.blockquote-copy-container {
+	position: relative;
+	padding-right: 2rem;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+button.blockquote-copy-button {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 4px;
+	border: none;
+	border-radius: var(--radius-s);
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	line-height: 1;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
 
-If your plugin does not need CSS, delete this file.
+button.blockquote-copy-button svg {
+	width: 16px;
+	height: 16px;
+}
 
-*/
+@media (hover: none) {
+	button.blockquote-copy-button {
+		opacity: 0.6;
+	}
+}
+
+.blockquote-copy-container:hover > button.blockquote-copy-button,
+.blockquote-copy-container:focus-within > button.blockquote-copy-button,
+button.blockquote-copy-button:focus-visible,
+button.blockquote-copy-button.is-copied {
+	opacity: 1;
+}
+
+button.blockquote-copy-button:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+button.blockquote-copy-button.is-copied,
+button.blockquote-copy-button.is-copied:hover {
+	color: var(--text-success);
+}

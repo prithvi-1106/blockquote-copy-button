@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "blockquote-copy-button",
+	"name": "Blockquote Copy Button",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"minAppVersion": "1.5.0",
+	"description": "Add a hover copy button to Markdown blockquotes in Reading View.",
+	"author": "Prithvi CS",
+	"authorUrl": "https://github.com/prithvi-1106",
 	"isDesktopOnly": false
 }
