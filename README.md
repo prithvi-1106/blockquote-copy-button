@@ -2,6 +2,10 @@
 
 Add a subtle hover copy button to regular Markdown blockquotes in Obsidian Reading View and Live Preview.
 
+| Hover to copy | Copied confirmation |
+| --- | --- |
+| ![Hover to copy blockquote](./assets/demo-hover.png) | ![Copied confirmation checkmark](./assets/demo-copied.png) |
+
 ## What it does
 
 - Adds a small copy icon button to the top-right corner of every regular Markdown blockquote in both **Reading View** and **Live Preview**.
