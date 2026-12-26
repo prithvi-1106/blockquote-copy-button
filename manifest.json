@@ -3,7 +3,7 @@
 	"name": "Blockquote Copy Button",
 	"version": "1.0.0",
 	"minAppVersion": "1.5.0",
-	"description": "Add a hover copy button to Markdown blockquotes in Reading View.",
+	"description": "Add a hover copy button to Markdown blockquotes in Reading View and Live Preview.",
 	"author": "Prithvi CS",
 	"authorUrl": "https://github.com/prithvi-1106",
 	"isDesktopOnly": false

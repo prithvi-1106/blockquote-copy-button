@@ -3,6 +3,10 @@
 	padding-right: 2rem;
 }
 
+.blockquote-copy-editor-line {
+	position: relative;
+}
+
 button.blockquote-copy-button {
 	position: absolute;
 	top: 6px;
@@ -22,8 +26,14 @@ button.blockquote-copy-button {
 	color: var(--text-muted);
 	line-height: 1;
 	cursor: pointer;
+	user-select: none;
 	opacity: 0;
 	transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.blockquote-copy-editor-line button.blockquote-copy-button {
+	top: 2px;
+	right: 6px;
 }
 
 button.blockquote-copy-button svg {
@@ -39,6 +49,8 @@ button.blockquote-copy-button svg {
 
 .blockquote-copy-container:hover > button.blockquote-copy-button,
 .blockquote-copy-container:focus-within > button.blockquote-copy-button,
+button.blockquote-copy-button.is-bq-hovered,
+button.blockquote-copy-button:hover,
 button.blockquote-copy-button:focus-visible,
 button.blockquote-copy-button.is-copied {
 	opacity: 1;

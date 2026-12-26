@@ -1,8 +1,9 @@
 import { MarkdownView, Plugin } from 'obsidian';
 import { BlockquoteCopyManager } from './blockquote-copy';
+import { createLivePreviewExtension } from './live-preview';
 
 /**
- * Adds a hover copy button to regular Markdown blockquotes in Reading View.
+ * Adds a hover copy button to regular Markdown blockquotes in Reading View and Live Preview.
  */
 export default class BlockquoteCopyButtonPlugin extends Plugin {
 	private readonly copyManager = new BlockquoteCopyManager();
@@ -11,6 +12,10 @@ export default class BlockquoteCopyButtonPlugin extends Plugin {
 		this.registerMarkdownPostProcessor((el) => {
 			this.copyManager.processContainer(el);
 		});
+
+		this.registerEditorExtension(
+			createLivePreviewExtension(this.copyManager),
+		);
 
 		this.app.workspace.onLayoutReady(() => {
 			this.enhanceOpenViews();

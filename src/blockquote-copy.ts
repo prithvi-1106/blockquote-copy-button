@@ -3,11 +3,20 @@ import { Notice, setIcon } from 'obsidian';
 /** CSS class added to enhanced `<blockquote>` elements in Reading View. */
 export const BLOCKQUOTE_CONTAINER_CLASS = 'blockquote-copy-container';
 
+/** CSS class added to blockquote lines in Live Preview. */
+export const EDITOR_LINE_CLASS = 'blockquote-copy-editor-line';
+
+/** Data attribute linking all lines of a contiguous blockquote in Live Preview. */
+export const EDITOR_BLOCK_ATTR = 'data-bq-copy-id';
+
 /** CSS class applied to the injected copy button. */
 export const COPY_BUTTON_CLASS = 'blockquote-copy-button';
 
 /** CSS class toggled on the copy button while showing copy confirmation. */
 export const COPIED_CLASS = 'is-copied';
+
+/** CSS class toggled on the Live Preview copy button while its block is hovered. */
+export const HOVERED_CLASS = 'is-bq-hovered';
 
 const COPY_FEEDBACK_MS = 1500;
 
@@ -36,6 +45,19 @@ const CELL_TAGS = new Set(['td', 'th']);
 interface TextSegment {
 	text: string;
 	preserve: boolean;
+}
+
+/**
+ * Creates a copy icon button with consistent styling and accessibility labels
+ * for both Reading View and Live Preview.
+ */
+export function createCopyButton(doc: Document): HTMLButtonElement {
+	const button = doc.createElement('button');
+	button.type = 'button';
+	button.className = COPY_BUTTON_CLASS;
+	button.setAttribute('aria-label', 'Copy blockquote');
+	setIcon(button, 'copy');
+	return button;
 }
 
 /**
@@ -166,8 +188,51 @@ export class BlockquoteCopyManager {
 	}
 
 	/**
-	 * Removes all injected copy buttons, host classes, and active timers from
-	 * the given documents.
+	 * Copies `text` to the clipboard and swaps `button` to a green check icon
+	 * for 1.5 seconds. Shows a short notice if copying fails.
+	 */
+	async copyTextWithFeedback(
+		text: string,
+		button: HTMLButtonElement,
+	): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			new Notice('Failed to copy blockquote.');
+			return;
+		}
+
+		this.clearTimer(button);
+
+		button.classList.add(COPIED_CLASS);
+		button.setAttribute('aria-label', 'Copied');
+		setIcon(button, 'check');
+
+		const timerId = window.setTimeout(() => {
+			this.resetTimers.delete(button);
+			button.classList.remove(COPIED_CLASS);
+			button.setAttribute('aria-label', 'Copy blockquote');
+			setIcon(button, 'copy');
+		}, COPY_FEEDBACK_MS);
+
+		this.resetTimers.set(button, timerId);
+	}
+
+	/**
+	 * Cancels any pending reset timer associated with `button`.
+	 */
+	clearTimer(button: HTMLButtonElement): void {
+		const existingTimer = this.resetTimers.get(button);
+		if (existingTimer !== undefined) {
+			window.clearTimeout(existingTimer);
+			this.resetTimers.delete(button);
+		}
+	}
+
+	/**
+	 * Removes all Reading View injected copy buttons, host classes, and active
+	 * timers from the given documents. Live Preview buttons are removed by
+	 * unregistering the CodeMirror extension.
 	 */
 	cleanupDocuments(documents: Iterable<Document>): void {
 		for (const timerId of this.resetTimers.values()) {
@@ -176,7 +241,9 @@ export class BlockquoteCopyManager {
 		this.resetTimers.clear();
 
 		for (const doc of documents) {
-			doc.querySelectorAll(`.${COPY_BUTTON_CLASS}`).forEach((button) => {
+			doc.querySelectorAll(
+				`.${BLOCKQUOTE_CONTAINER_CLASS} > .${COPY_BUTTON_CLASS}`,
+			).forEach((button) => {
 				button.remove();
 			});
 			doc.querySelectorAll(`.${BLOCKQUOTE_CONTAINER_CLASS}`).forEach(
@@ -192,55 +259,22 @@ export class BlockquoteCopyManager {
 			return;
 		}
 
-		if (blockquote.querySelector(`:scope > .${COPY_BUTTON_CLASS}`) !== null) {
+		if (
+			blockquote.querySelector(`:scope > .${COPY_BUTTON_CLASS}`) !== null
+		) {
 			return;
 		}
 
-		const button = blockquote.ownerDocument.createElement('button');
-		button.type = 'button';
-		button.className = COPY_BUTTON_CLASS;
-		button.setAttribute('aria-label', 'Copy blockquote');
-		setIcon(button, 'copy');
+		const button = createCopyButton(blockquote.ownerDocument);
 
 		button.addEventListener('click', (event: MouseEvent) => {
 			event.preventDefault();
 			event.stopPropagation();
-			void this.handleCopyClick(blockquote, button);
+			const text = extractBlockquoteText(blockquote);
+			void this.copyTextWithFeedback(text, button);
 		});
 
 		blockquote.classList.add(BLOCKQUOTE_CONTAINER_CLASS);
 		blockquote.appendChild(button);
-	}
-
-	private async handleCopyClick(
-		blockquote: HTMLElement,
-		button: HTMLButtonElement,
-	): Promise<void> {
-		const text = extractBlockquoteText(blockquote);
-
-		try {
-			await navigator.clipboard.writeText(text);
-		} catch {
-			new Notice('Failed to copy blockquote.');
-			return;
-		}
-
-		const existingTimer = this.resetTimers.get(button);
-		if (existingTimer !== undefined) {
-			window.clearTimeout(existingTimer);
-		}
-
-		button.classList.add(COPIED_CLASS);
-		button.setAttribute('aria-label', 'Copied');
-		setIcon(button, 'check');
-
-		const timerId = window.setTimeout(() => {
-			this.resetTimers.delete(button);
-			button.classList.remove(COPIED_CLASS);
-			button.setAttribute('aria-label', 'Copy blockquote');
-			setIcon(button, 'copy');
-		}, COPY_FEEDBACK_MS);
-
-		this.resetTimers.set(button, timerId);
 	}
 }

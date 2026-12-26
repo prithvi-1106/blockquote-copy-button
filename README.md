@@ -1,23 +1,24 @@
 # Blockquote Copy Button
 
-Add a subtle hover copy button to regular Markdown blockquotes in Obsidian Reading View.
+Add a subtle hover copy button to regular Markdown blockquotes in Obsidian Reading View and Live Preview.
 
 ## What it does
 
-- Adds a small copy icon button to the top-right corner of every Markdown `<blockquote>` in Reading View.
-- Skips blockquotes inside callouts (`.callout`) and never adds duplicate buttons.
-- Copies the clean plain text of the blockquote (no `>` markers and no button text).
+- Adds a small copy icon button to the top-right corner of every regular Markdown blockquote in both **Reading View** and **Live Preview**.
+- Leaves **Source Mode** untouched.
+- Skips Obsidian callouts (`> [!...]`, `.callout`), ignores lines inside fenced code blocks (`` ``` `` or `~~~`), and never adds duplicate buttons.
+- Copies the clean plain text of the entire blockquote (no `>` quote markers and no button text).
 - Swaps the icon from copy to a green checkmark for 1.5 seconds after copying, and shows a notice if copying fails.
-- Stays hidden until you hover or focus the blockquote on desktop, and stays subtly visible on touch and mobile screens.
+- Keeps the button hidden until you hover or focus the blockquote or button on desktop, and subtly visible on touch and mobile screens.
 - Works in both light and dark themes using Obsidian's built-in colors.
 
 ## How to use
 
 1. Enable **Blockquote Copy Button** in **Settings → Community plugins**.
-2. Open any note in Reading View.
+2. Open any note in **Reading View** or **Live Preview**.
 3. Hover over a blockquote (or tap the button on mobile) and select the copy icon in the top-right corner.
 
-There are no settings to configure.
+Clicking the copy button in Live Preview does not move your cursor or interfere with editing. There are no settings to configure.
 
 ## Installation
 
